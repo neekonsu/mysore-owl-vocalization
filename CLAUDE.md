@@ -1,0 +1,10 @@
+- Write the simplest script a careful scientist would write by hand.
+- Order code as the analysis is described: load, preprocess, analyze, plot.
+- Use plain functions. No classes, wrappers or config systems unless I ask.
+- Add a helper only if it is used twice or names a real analysis step.
+- Prefer numpy/scipy/domain library functions over custom implementations.
+- Put units in names (`window_ms`, `rate_hz`) and note array shapes.
+- Comment on scientific reasons, not on what the syntax does.
+- No speculative options, fallbacks or broad try/except. Fail loudly.
+- Keep diffs small. Do not touch unrelated code.
+- Check each analysis on synthetic data with a known answer.
