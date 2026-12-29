@@ -18,3 +18,13 @@
 *.npz
 *.h5
 *.mat
+
+
+# Recordings and generated output
+data/
+results/
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
