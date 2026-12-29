@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "umap-learn": {
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/umap-learn/SKILL.md",
+      "computedHash": "78bcf15bf765964fae4087803d3778e16b048ed5e44ad9aff8939b7ef5c8e243"
+    }
+  }
+}
