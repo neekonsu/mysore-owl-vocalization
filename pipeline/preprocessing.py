@@ -44,29 +44,6 @@ from scipy.signal import butter, sosfiltfilt
 
 # Function prototypes
 
-# Chunk server: take the long-form input, return an iterator that provides chunk i of the input per channel, taking the long input and chunk size as parameters
-def chunk_server(input_ndarray, chunk_samples, channel_index=0):
-    """Serve mono chunks of one channel from a (samples, channels) ndarray.
-
-    Each yielded chunk covers the sample slice [chunk_start_index, chunk_start_index + chunk_samples).
-    Last chunk may be shorter. Default serves the first channel.
-
-    The iterator returns (chunk_start_index, chunk):
-        chunk_start_index:  absolute sample index where the chunk begins
-        chunk:        (n,) mono view into input_ndarray
-    Returns (iterator, chunk_samples, channel_index).
-    """
-    def _iter():
-        total_samples = input_ndarray.shape[0]
-        # step through samples in chunk-sized strides; chunk_start_index is absolute, pass downstream for indexing
-        for chunk_start_index in range(0, total_samples, chunk_samples):
-            # slice past the end is fine, numpy clips overflow, so last chunk is the remainder
-            yield chunk_start_index, input_ndarray[chunk_start_index:chunk_start_index + chunk_samples, channel_index] 
-
-    # generator is lazy, nothing read until caller iterates
-    return _iter(), chunk_samples, channel_index
-
-
 # Bandpass: zero-phase Butterworth bandpass on a mono chunk
 def bandpass(chunk_unfiltered, filter_order, f0_hz, f1_hz, sample_rate_hz):
     """Zero-phase Butterworth bandpass of a mono chunk.
@@ -178,8 +155,8 @@ def copy_ranges(frame_indices, chunk, chunk_start_index, window_samples):
     """Raw (unfiltered) signal for each detected range of one chunk, keyed by chunk + sample range.
 
     frame_indices:     [(start, end)] window indices of chunk_power, half-open, from hysteresis
-    chunk:             (n,) raw mono chunk from chunk_server
-    chunk_start_index: absolute sample index of the chunk start, from chunk_server
+    chunk:             (n,) raw mono chunk from loading.iter_chunks
+    chunk_start_index: absolute sample index of chunk[0] (read_start from loading.iter_chunks)
     window_samples:    W used in window_power; window k covers chunk samples [k*W, (k+1)*W)
     Returns calls: pd.Series of (n_r,) ndarray copies,
         MultiIndex (chunk_start_index, start_sample, end_sample), samples chunk-relative, half-open.
